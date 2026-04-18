@@ -1,0 +1,1216 @@
+<!-- MÃ NGUỒN ỔN ĐỊNH NHẤT - FULL 100% -->
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> KHOA HỌC TỰ NHIÊN 9 - CÔNG - CÔNG SUẤT</title>
+    <!-- Hỗ trợ công thức Toán/Lí -->
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$']] },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <!-- Thư viện hiệu ứng và tiện ích -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    
+    <style>
+        :root {
+            --primary: #1e40af; --secondary: #3b82f6; --success: #10b981; --danger: #ef4444; 
+            --bg: #0f172a; --card: #ffffff; --text: #1e293b; --accent: #f59e0b;
+        }
+        
+        /* CHỐNG SAO CHÉP CẤP ĐỘ CSS */
+        * {
+            -webkit-user-select: none !important;
+            -moz-user-select: none !important;
+            -ms-user-select: none !important;
+            user-select: none !important;
+            -webkit-touch-callout: none !important; 
+        }
+
+        input {
+            -webkit-user-select: text !important;
+            -moz-user-select: text !important;
+            -ms-user-select: text !important;
+            user-select: text !important;
+        }
+
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); margin: 0; overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
+        .container { max-width: 1100px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; position: relative; z-index: 1; }
+        
+        .q-img {
+            display: block;
+            max-width: 100%;
+            max-height: 280px;
+            margin: 15px auto;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border: 1px solid #e2e8f0;
+            background: #fff;
+        }
+
+        #custom-alert {
+            position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+            background: var(--danger); color: white; padding: 12px 25px;
+            border-radius: 50px; font-weight: bold; z-index: 100000;
+            box-shadow: 0 10px 25px rgba(239, 68, 68, 0.4);
+            display: none; animation: slideInAlert 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 2px solid white; font-size: 0.95rem; text-transform: uppercase;
+        }
+        @keyframes slideInAlert { from { top: -50px; opacity: 0; } to { top: 20px; opacity: 1; } }
+
+        .fire-text {
+            display: inline-block; color: #fff;
+            text-shadow: 0 0 10px #ff8d00, 0 0 20px #ff4e00, 0 0 30px #d43300;
+            animation: burn 1.5s infinite alternate;
+        }
+        @keyframes burn {
+            0% { transform: skew(0.5deg); text-shadow: 0 0 10px #ff8d00, 0 0 20px #ff4e00; }
+            100% { transform: skew(-0.5deg); text-shadow: 0 0 15px #ff8d00, 0 0 35px #ff4e00, 0 0 50px #ff0000; }
+        }
+
+        header { 
+            background: rgba(30, 64, 175, 0.95); 
+    backdrop-filter: blur(5px); 
+    color: white; 
+    padding: 8px 20px; /* Đã giảm từ 15px xuống 8px */
+    display: none; 
+    justify-content: space-between; 
+    align-items: center; 
+    box-shadow: 0 4px 15px rgba(0,0,0,0.5); 
+    position: sticky; 
+    top: 0; 
+    z-index: 100; 
+}
+        .timer { background: #fee2e2; color: #dc2626; padding: 8px 20px; border-radius: 20px; font-weight: bold; border: 2px solid #ef4444; font-size: 1.1rem; }
+
+        #wish-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #000; z-index: 10000;
+            display: none; flex-direction: column; justify-content: center; 
+            align-items: center; pointer-events: none; text-align: center;
+            overflow: hidden;
+        }
+        #fire-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+        
+        .wish-content { z-index: 10001; position: relative; width: 90%; max-width: 800px; }
+        
+        .wish-title {
+            font-size: 5rem; font-weight: 900; color: #fff;
+            text-transform: uppercase; margin: 0;
+            animation: wishSharp 5s ease-out forwards;
+            text-shadow: 0 0 20px #ff4e00, 0 0 50px #ffae00;
+        }
+        .wish-sub { font-size: 1.8rem; color: #fff; margin-top: 20px; opacity: 0; animation: fadeInSub 1s forwards 0.5s; font-weight: 600; }
+        
+        .cheat-warning-box {
+            background: #ef4444; 
+            color: #fff;
+            padding: 15px 30px;
+            border-radius: 15px;
+            font-size: 1.3rem;
+            font-weight: 900;
+            border: 4px solid #facc15;
+            box-shadow: 0 0 30px rgba(239, 68, 68, 0.8);
+            margin: 40px auto 0 auto;
+            display: none;
+            z-index: 10002;
+            text-transform: uppercase;
+            animation: pulseWarning 1.2s infinite;
+            max-width: 600px;
+            line-height: 1.4;
+        }
+
+        @keyframes wishSharp {
+            0% { transform: scale(0.6); opacity: 0; }
+            15% { transform: scale(1); opacity: 1; }
+            90% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(1.2); opacity: 0; }
+        }
+        @keyframes fadeInSub {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes pulseWarning {
+            0% { transform: scale(1); background: #ef4444; }
+            50% { transform: scale(1.03); background: #dc2626; }
+            100% { transform: scale(1); background: #ef4444; }
+        }
+
+        .screen { display: none; padding: 20px; animation: fadeIn 0.4s ease; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .school-brand { 
+            text-align: center; padding: 60px 20px; 
+            background: linear-gradient(180deg, rgba(30, 64, 175, 1) 0%, rgba(15, 23, 42, 1) 100%);
+            color: white; border-radius: 0 0 50px 50px; margin-bottom: 30px;
+            border-bottom: 4px solid #ff4e00;
+        }
+        
+        .card { background: var(--card); padding: 30px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); margin-bottom: 25px; border: 1px solid #e2e8f0; }
+        .section-title { background: #f1f5f9; padding: 12px 18px; border-left: 6px solid #ff4e00; font-weight: bold; margin-bottom: 20px; color: var(--primary); font-size: 1.1rem; text-transform: uppercase; }
+
+        .option { border: 2px solid #e2e8f0; border-radius: 12px; padding: 14px 20px; margin-bottom: 12px; cursor: pointer; transition: 0.3s; background: #fff; font-size: 1rem; }
+        .option.selected { border-color: #ff4e00; background: #fff7ed; font-weight: bold; }
+        .option.correct { background: #d1fae5; border-color: var(--success); color: #065f46; font-weight: bold; }
+        .option.wrong { background: #fee2e2; border-color: var(--danger); color: #991b1b; }
+        
+        .tf-row { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px solid #f1f5f9; gap: 10px; }
+        .tf-btn { border: 2px solid #cbd5e0; background: white; padding: 8px 18px; border-radius: 10px; cursor: pointer; font-weight: bold; min-width: 65px; transition: 0.2s; }
+        .tf-btn.active-t { background: var(--success); color: white; border-color: var(--success); }
+        .tf-btn.active-f { background: var(--danger); color: white; border-color: var(--danger); }
+
+        .btn { padding: 12px 24px; border-radius: 12px; border: none; font-weight: 800; cursor: pointer; transition: 0.3s; text-transform: uppercase; }
+        .btn-fire { background: linear-gradient(45deg, #ff4e00, #ff8d00); color: white; box-shadow: 0 4px 15px rgba(255, 78, 0, 0.4); }
+        .btn-gray { background: #cbd5e0; color: #475569; }
+        .btn-admin-float { position: fixed; bottom: 20px; right: 20px; z-index: 1000; background: #475569; color: white; border-radius: 50px; padding: 10px 20px; font-size: 0.8rem; box-shadow: 0 4px 10px rgba(0,0,0,0.3); opacity: 0.7; cursor: pointer; border: none; }
+
+        input[type="text"], input[type="password"], input[type="number"] { padding: 15px; border: 2px solid #e2e8f0; border-radius: 12px; width: 100%; box-sizing: border-box; outline: none; transition: 0.3s; font-size: 1rem; }
+        input[type="text"]:focus, input[type="number"]:focus { border-color: #ff4e00; }
+
+        .rank-badge { font-size: 1.5rem; font-weight: 900; margin-top: 15px; padding: 10px 25px; border-radius: 50px; display: inline-block; animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); color: white; }
+        
+        .admin-controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; background: #f1f5f9; padding: 15px; border-radius: 15px; align-items: flex-end; }
+        .admin-table-container { overflow-x: auto; background: white; border-radius: 10px; border: 1px solid #e2e8f0; }
+        .admin-table { width: 100%; border-collapse: collapse; min-width: 1000px; }
+        .admin-table th { background: var(--primary); color: white; padding: 12px; text-align: left; font-size: 0.85rem; }
+        .admin-table td { padding: 12px; border-bottom: 1px solid #f1f5f9; font-size: 0.9rem; }
+        .stat-box { flex: 1; min-width: 130px; background: white; padding: 15px; border-radius: 15px; text-align: center; border-bottom: 4px solid #cbd5e0; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 20000; display: none; justify-content: center; align-items: center; padding: 20px; }
+        .modal-box { background: white; padding: 30px; border-radius: 25px; width: 100%; max-width: 450px; text-align: center; }
+        
+        #cheat-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.98); z-index: 30000; display: none; justify-content: center; align-items: center; text-align: center; }
+        footer { padding: 40px 20px; text-align: center; color: #94a3b8; background: #0f172a; font-size: 0.85rem; border-top: 2px solid #1e293b; }
+
+        .badge-mode { padding: 4px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: bold; color: white; text-transform: uppercase; }
+        .badge-test { background: var(--danger); }
+        .badge-practice { background: var(--secondary); }
+
+        /* PHẦN TRẢ LỜI NGẮN 4 Ô TRỐNG */
+        .short-answer-wrapper { display: flex; gap: 12px; justify-content: center; margin: 25px 0; }
+        .char-slot { width: 50px; height: 60px; border: 3px solid #cbd5e0; border-radius: 10px; text-align: center; font-size: 1.8rem; font-weight: 900; color: var(--primary); outline: none; }
+        .char-slot:focus { border-color: var(--accent); background: #fff7ed; }
+
+        .explanation { margin-top: 15px; padding: 12px; background: #f8fafc; border-radius: 10px; border: 1px solid #e2e8f0; font-size: 0.9rem; color: #475569; line-height: 1.5; }
+        .score-badge { float: right; padding: 2px 10px; border-radius: 20px; font-size: 0.7rem; font-weight: bold; }
+        .score-plus { background: #dcfce7; color: #166534; }
+        .score-zero { background: #fee2e2; color: #991b1b; }
+
+        @media (max-width: 640px) {
+            .wish-title { font-size: 3rem; }
+            .wish-sub { font-size: 1.3rem; }
+            .card { padding: 20px 15px; }
+            #final-score { font-size: 4rem; }
+            .tf-row { flex-direction: column; align-items: flex-start; gap: 8px; }
+            .tf-btn { width: 100%; }
+        }
+    </style>
+</head>
+
+<body oncontextmenu="return false" oncopy="return false" oncut="return false" onpaste="return false">
+
+<!-- THÔNG BÁO TÙY CHỈNH -->
+<div id="custom-alert">⚠️ Vui lòng hoàn thành câu hỏi này!</div>
+
+<div id="wish-overlay">
+    <canvas id="fire-canvas"></canvas>
+    <div class="wish-content">
+        <h1 class="wish-title">🔥 CỐ LÊN! 🔥</h1>
+        <p class="wish-sub">Chúc bạn hoàn thành tốt bài làm!</p>
+        <div id="wish-cheat-info" class="cheat-warning-box">
+            HỆ THỐNG SẼ TỰ ĐỘNG NỘP BÀI<br>NẾU THOÁT TOÀN MÀN HÌNH HOẶC CHUYỂN TAB
+        </div>
+    </div>
+</div>
+
+<button id="btn-admin-open" class="btn-admin-float">QUẢN TRỊ 🔐</button>
+
+<div id="confirm-finish-modal" class="modal-overlay">
+    <div class="modal-box">
+        <h2 style="color: var(--primary)">Xác nhận nộp bài?</h2>
+        <p>Bạn có chắc chắn muốn kết thúc bài làm và xem kết quả ngay không?</p>
+        <div style="display:flex; gap:10px; margin-top:20px;">
+            <button id="btn-modal-cancel" class="btn btn-gray" style="flex:1">LÀM TIẾP</button>
+            <button id="btn-modal-confirm" class="btn btn-fire" style="flex:1">NỘP BÀI</button>
+        </div>
+    </div>
+</div>
+
+<div id="cheat-modal">
+    <div style="background: white; padding: 50px; border-radius: 30px; max-width: 500px; border: 10px solid var(--danger);">
+        <h1 style="color:var(--danger); font-size: 3rem; margin:0">CẢNH BÁO!</h1>
+        <p style="font-size: 1.3rem; margin: 25px 0; color: #1e293b;">Bạn đã rời khỏi cửa sổ làm bài. Hệ thống tự động nộp bài vì lí do bảo mật.</p>
+        <button id="btn-cheat-submit" class="btn btn-fire" style="width:100%;">XEM KẾT QUẢ</button>
+    </div>
+</div>
+
+<div class="container">
+    <header id="main-header" style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+    <div style="font-weight: 900; letter-spacing: 1px; color: #facc15; white-space: nowrap; font-size: 0.9rem;">
+        HUE SMART TEST 7991
+    </div>
+    
+    <div id="header-user-info" style="font-size: 0.8rem; color: #fff; font-weight: 500; text-align: center; flex-grow: 1; border-left: 2px solid rgba(255,255,255,0.2); border-right: 2px solid rgba(255,255,255,0.2); padding: 0 10px;">
+        HS: ... | SBD: ... | Lớp: ...
+    </div>
+    
+    <div class="timer" id="timer" style="font-size: 1rem; padding: 5px 15px; min-width: 80px; text-align: center;">
+        --:--
+    </div>
+</header>
+
+    <section id="screen-start" class="screen active">
+        <div class="school-brand">
+            <h1 class="fire-text" style="font-size: 2.2rem;">ÔN TẬP KHOA HỌC TỰ NHIÊN 9</h1>
+            <p style="color:white; opacity:0.8; margin-top:5px;">Chuyên đề: CÔNG - CÔNG SUẤT</p>
+        </div>
+
+        <div class="card" style="max-width: 550px; margin: -40px auto 30px auto; position: relative; z-index: 2; display: block;">
+            <h3 style="text-align:center; margin-bottom: 20px; color: var(--primary);">NHẬP THÔNG TIN THÍ SINH</h3>
+            <p id="start-error" style="color: var(--danger); text-align: center; font-weight: bold; margin-bottom: 15px; display: none;">⚠️ Vui lòng điền đầy đủ các thông tin!</p>
+            <div style="margin-bottom: 15px;"><label style="font-size: 0.8rem; font-weight: bold; color: #64748b;">Họ và tên:</label><input type="text" id="username" placeholder="Nhập tên hoặc để trống (mặc định 'input')"></div>
+            <div style="margin-bottom: 15px;"><label style="font-size: 0.8rem; font-weight: bold; color: #64748b;">Trường:</label><input type="text" id="user_school" placeholder="Nhập trường hoặc để trống (mặc định 'input')"></div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div style="margin-bottom: 15px;"><label style="font-size: 0.8rem; font-weight: bold; color: #64748b;">Lớp:</label><input type="text" id="user_class" placeholder="Ví dụ: 9A1"></div>
+                <div style="margin-bottom: 25px;"><label style="font-size: 0.8rem; font-weight: bold; color: #64748b;">Số báo danh:</label><input type="text" id="user_sbd" placeholder="Ví dụ: 01"></div>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <button id="btn-init-practice" class="btn btn-gray">LUYỆN TẬP</button>
+                <button id="btn-init-test" class="btn btn-fire">KIỂM TRA</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="screen-quiz" class="screen">
+        <div id="quiz-content"></div>
+        <div style="display:flex; justify-content: space-between; margin-top: 30px; gap: 15px;">
+            <button id="btn-prev" class="btn btn-gray">QUAY LẠI</button>
+            <button class="btn btn-fire" id="btn-next" style="flex:1">TIẾP THEO</button>
+            <button id="btn-finish" class="btn" style="background:var(--success); color:white; display:none">HOÀN THÀNH 🏁</button>
+        </div>
+    </section>
+
+    <section id="screen-result" class="screen">
+        <div class="card" style="background: linear-gradient(135deg, #1e40af, #1e1b4b); color: white; text-align: center; padding: 40px 20px;">
+            <h2 id="res-name" class="fire-text">HỌC SINH</h2>
+            <div id="res-meta">Thông tin</div>
+            <div style="margin: 30px 0;">
+                <div id="final-score" style="font-size: 6rem; font-weight: 900; color: #fff; text-shadow: 0 0 20px rgba(255,255,255,0.5);">0.0</div>
+                <div id="my-rank-text" style="margin-top: 10px; font-weight: bold; color: #ffae00; font-size: 1.8rem;">HẠNG ...</div>
+            </div>
+            <div id="rank-container"><div id="rank-badge" class="rank-badge">XẾP LOẠI</div></div>
+        </div>
+        <div style="display:flex; flex-direction: column; gap: 15px; margin-top: 20px;">
+            <button id="btn-view-review" class="btn btn-fire">GIẢI THÍCH CHI TIẾT 📖</button>
+            <button class="btn btn-gray" onclick="location.reload()">LÀM ĐỀ KHÁC</button>
+        </div>
+        <div id="review-area" style="display:none; margin-top: 30px;">
+            <h2 id="review-heading" style="text-align:center; color: var(--primary); margin: 30px 0;">CHI TIẾT BÀI LÀM</h2>
+            <div id="review-content"></div>
+        </div>
+    </section>
+
+    <!-- Màn hình Admin -->
+    <section id="screen-admin" class="screen">
+        <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2 class="fire-text" style="margin:0; font-size: 1.5rem;">📊 QUẢN LÍ KẾT QUẢ</h2>
+            <button id="btn-admin-close" class="btn btn-gray" style="padding: 5px 15px; font-size: 0.7rem;">THOÁT</button>
+        </div>
+        
+        <!-- CÀI ĐẶT THỜI GIAN TRONG ADMIN -->
+        <div class="card" style="padding: 15px; margin-bottom: 20px; background: #fffbeb; border: 2px solid #fcd34d;">
+            <h4 style="margin: 0 0 10px 0; color: #92400e;">⚙️ CÀI ĐẶT THỜI GIAN LÀM BÀI (PHÚT)</h4>
+            <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                <div style="flex: 1; min-width: 120px;">
+                    <label style="font-size: 0.7rem; font-weight: bold;">LUYỆN TẬP:</label>
+                    <input type="number" id="cfg-time-practice" value="45" style="padding: 8px;">
+                </div>
+                <div style="flex: 1; min-width: 120px;">
+                    <label style="font-size: 0.7rem; font-weight: bold;">KIỂM TRA:</label>
+                    <input type="number" id="cfg-time-test" value="45" style="padding: 8px;">
+                </div>
+                <button id="btn-save-config" class="btn btn-fire" style="padding: 10px 20px; font-size: 0.7rem; margin-top: 15px;">CẬP NHẬT THỜI GIAN</button>
+            </div>
+        </div>
+
+        <div class="stats-summary" id="admin-stats" style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px;"></div>
+        
+        <div class="admin-controls">
+            <div style="flex:1; min-width: 130px;">
+                <label style="font-size: 0.7rem; font-weight: bold;">SẮP XẾP:</label>
+                <select id="admin-sort" style="width:100%; padding:8px; border-radius:5px;">
+                    <option value="score_desc">Điểm cao nhất</option>
+                    <option value="date_new">Mới nhất</option>
+                    <option value="duration_fast">Làm nhanh nhất</option>
+                </select>
+            </div>
+            <div style="flex:1; min-width: 130px;">
+                <label style="font-size: 0.7rem; font-weight: bold;">TRƯỜNG:</label>
+                <select id="admin-filter-school" style="width:100%; padding:8px; border-radius:5px;">
+                    <option value="all">Tất cả trường</option>
+                </select>
+            </div>
+            <div style="flex:1; min-width: 130px;">
+                <label style="font-size: 0.7rem; font-weight: bold;">LỚP:</label>
+                <select id="admin-filter-class" style="width:100%; padding:8px; border-radius:5px;">
+                    <option value="all">Tất cả lớp</option>
+                </select>
+            </div>
+            <div style="flex:1; min-width: 130px;">
+                <label style="font-size: 0.7rem; font-weight: bold;">CHẾ ĐỘ:</label>
+                <select id="admin-filter-mode" style="width:100%; padding:8px; border-radius:5px;">
+                    <option value="all">Tất cả</option>
+                    <option value="test">Kiểm tra</option>
+                    <option value="practice">Luyện tập</option>
+                </select>
+            </div>
+            <button id="btn-admin-refresh" class="btn" style="background:var(--secondary); color:white; font-size:0.8rem">LÀM MỚI 🔄</button>
+            <button id="btn-export-excel" class="btn" style="background:var(--success); color:white; font-size:0.8rem">XUẤT EXCEL 📗</button>
+        </div>
+        <div class="admin-table-container">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Hạng</th><th>SBD</th><th>Họ tên</th><th>Lớp</th><th>Trường</th><th>Chế độ</th><th>Điểm</th><th>TG Làm</th><th>Ngày</th><th>Xoá</th>
+                    </tr>
+                </thead>
+                <tbody id="admin-list-body"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <footer>
+        <div style="font-weight: 800; color: #cbd5e0; margin-bottom: 5px;">HỆ THỐNG LUYỆN TẬP KHOA HỌC TỰ NHIÊN 9</div>
+        <div style="font-size: 0.85rem;">Bản quyền thuộc về Trường THCS Thuỷ Phương, Thành phố Huế</div>
+    </footer>
+</div>
+
+<!-- Modal Đăng nhập Admin -->
+<div id="admin-auth-modal" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:20000; display:none; justify-content:center; align-items:center;">
+    <div class="card" style="width:100%; max-width:400px; text-align:center;">
+        <h2 style="color: var(--primary)">Xác minh Quản trị</h2>
+        <input type="password" id="admin-pw" placeholder="Mật khẩu..." style="margin-bottom:20px;" oncopy="return false" oncut="return false" onpaste="return false">
+        <div style="display:flex; gap:10px;">
+            <button class="btn btn-gray" style="flex:1" id="btn-auth-cancel">HỦY</button>
+            <button class="btn btn-fire" style="flex:1" id="btn-auth-confirm">XÁC NHẬN</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Xác nhận Hành động (Xoá/Lưu cấu hình) -->
+<div id="delete-auth-modal" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:20001; display:none; justify-content:center; align-items:center;">
+    <div class="card" style="width:100%; max-width:400px; text-align:center; border: 4px solid var(--danger);">
+        <h2 id="auth-action-title" style="color: var(--danger)">Xác nhận Hành động</h2>
+        <p style="margin-bottom: 15px; color: #475569;">Vui lòng nhập mật khẩu cấp cao để tiếp tục:</p>
+        <input type="password" id="delete-pw" placeholder="Mật khẩu..." style="margin-bottom:20px; outline:none; border:2px solid var(--danger);">
+        <div style="display:flex; gap:10px;">
+            <button class="btn btn-gray" style="flex:1" id="btn-delete-cancel">HỦY</button>
+            <button class="btn btn-fire" style="flex:1; background: var(--danger);" id="btn-delete-confirm">XÁC NHẬN</button>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js";
+import { getFirestore, collection, addDoc, getDocs, doc, deleteDoc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyDg4Q6rsrvPhY31oCpL4DAAjTKlgjJN1c0",
+    authDomain: "khtn9-5c1f4.firebaseapp.com",
+    projectId: "khtn9-5c1f4",
+    storageBucket: "khtn9-5c1f4.firebasestorage.app",
+    messagingSenderId: "498407772914",
+    appId: "1:498407772914:web:8ec0ed711675a96a42366b",
+    measurementId: "G-GPZSP2DR92"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const appId_fixed = 'kham-pha-vat-ly-9';
+const collectionName = 'quiz_results'; 
+
+let currentUser = null, quizStartTime = 0, isQuizRunning = false, mode = '', currentIdx = 0, userAnswers = {}, timeLeft = 0, timerInt, currentExam = [];
+const audioPing = new Audio('https://www.soundjay.com/buttons/sounds/button-16.mp3');
+const audioFinish = new Audio('https://www.soundjay.com/misc/sounds/bell-ringing-05.mp3');
+
+// Cấu hình thời gian mặc định (2700s = 45m)
+let practiceTimeLimit = 2700;
+let testTimeLimit = 2700;
+
+// CỜ CHỐNG GIAN LẬN
+let canCheckCheat = false; 
+let isProcessingCheat = false;
+let wishTimeoutId = null;
+
+document.addEventListener('copy', (e) => { e.preventDefault(); return false; });
+document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey && (e.key === 'c' || e.key === 'v' || e.key === 'x' || e.key === 'u' || e.key === 's'))) {
+        e.preventDefault(); return false;
+    }
+}, true);
+
+signInAnonymously(auth).catch(e => console.error(e));
+onAuthStateChanged(auth, async user => {
+    currentUser = user;
+    if(user) loadTimeConfig();
+});
+
+/* NGÂN HÀNG 40 CÂU HỎI BÀI 4: CÔNG VÀ CÔNG SUẤT
+   BIÊN SOẠN: THẠC SĨ NGUYỄN VĂN CẦN - THCS THỦY PHƯƠNG
+   ĐỊNH DẠNG: HUE SMARTTEST 7991
+*/
+
+const QUESTION_BANK_BAI_4 = {
+    mcq: [
+        { 
+            q: "Trong hệ đo lường quốc tế (SI), đơn vị của công cơ học là", 
+            a: "joule (J).", 
+            o: ["joule (J).", "watt (W).", "newton (N).", "mã lực (HP)."], 
+            e: "Theo quy định về đơn vị đo lường, Joule (J) là đơn vị đo công và năng lượng. Watt (W) và mã lực (HP) là đơn vị của công suất, còn Newton (N) là đơn vị của lực." 
+        },
+        { 
+            q: "Đơn vị nào sau đây KHÔNG dùng để đo công suất?", 
+            a: "Kilojoule (kJ).", 
+            o: ["Watt (W).", "Kilowatt (kW).", "Mã lực (HP).", "Kilojoule (kJ)."], 
+            e: "Watt, Kilowatt và Mã lực đều là các đơn vị đặc trưng cho tốc độ thực hiện công (công suất). Kilojoule là đơn vị đo công hoặc năng lượng ()." 
+        },
+        { 
+            q: "Đại lượng vật lí cho biết tốc độ thực hiện công nhanh hay chậm của một vật được gọi là", 
+            a: "công suất.", 
+            o: ["công cơ học.", "công suất.", "động năng.", "thế năng."], 
+            e: "Theo định nghĩa, công suất là đại lượng đo bằng công thực hiện được trong một đơn vị thời gian, nó đặc trưng cho tốc độ thực hiện công." 
+        },
+        { 
+            q: "Một lực F tác dụng vào vật làm vật dịch chuyển một quãng đường s theo hướng của lực. Biểu thức tính công A là", 
+            a: "A = Fs", 
+            o: ["A = Fs", "A = F / s", "A = s / F", "A = F + s"], 
+            e: "Công cơ học (A) được xác định bằng tích của lực tác dụng (F) và quãng đường dịch chuyển (s) theo hướng của lực đó." 
+        },
+        { 
+            q: "Một người đẩy một chiếc xe đi quãng đường 20 m với lực đẩy 100 N theo phương chuyển động. Công mà người đó thực hiện là", 
+            a: "2000 J.", 
+            o: ["5 J.", "120 J.", "80 J.", "2000 J."], 
+            e: "Áp dụng công thức tính công: A = Fs. Thay số: A = 100 . 20 = 2000 J. Phương án D đúng." 
+        },
+        { 
+            q: "Để thực hiện một công là 600 J với lực tác dụng 30 N, vật phải dịch chuyển một quãng đường theo hướng của lực là", 
+            a: "20 m.", 
+            o: ["18000 m.", "20 m.", "0,05 m.", "630 m."], 
+            e: "Từ công thức A = Fs, ta suy ra quãng đường s = A / F. Thay số: s = 600 / 30 = 20 m. Phương án B đúng." 
+        },
+        { 
+            q: "Một động cơ thực hiện một công 12000 J trong thời gian 2 phút. Công suất của động cơ này là", 
+            a: "100 W.", 
+            o: ["100 W.", "6000 W.", "24000 W.", "100 J."], 
+            e: "Đổi thời gian t = 2 phút = 120 giây. Áp dụng công thức tính công suất: P = A / t. Thay số: P = 12000 / 120 = 100 W." 
+        },
+        { 
+            q: "Một máy kéo có công suất 5 kW. Trong 10 giây, máy kéo này thực hiện được một công là", 
+            a: "50000 J.", 
+            o: ["50 J.", "500 J.", "50000 J.", "0,5 J."], 
+            e: "Đổi P = 5 kW = 5000 W. Từ công thức P = A / t, ta suy ra công A = P.t. Thay số: A = 5000 . 10 = 50000 J." 
+        },
+        { 
+            q: "Một cần cẩu nâng một khối đá nặng 4000 N lên cao 5 m trong thời gian 20 giây. Công suất của cần cẩu là", 
+            a: "1000 W.", 
+            o: ["1000 W.", "1000 J.", "400 W.", "20000 W."], 
+            e: "Công thực hiện: A = Fs = 4000 . 5 = 20000 J. Công suất của cần cẩu: P = A / t = 20000 / 20 = 1000 W. Lưu ý phương án B có đơn vị sai (J). Phương án đúng là A." 
+        },
+        { 
+            q: "Khi cần đưa một vật nặng lên cao, nếu muốn công suất thực hiện nhỏ hơn (để đỡ mệt), người ta nên", 
+            a: "nâng vật lên thật chậm (tăng thời gian thực hiện).", 
+            o: ["nâng vật lên thật nhanh.", "nâng vật lên thật chậm (tăng thời gian thực hiện).", "dùng lực lớn hơn trọng lượng vật.", "tăng quãng đường nâng vật lên."], 
+            e: "Với cùng một công A không đổi, để công suất P = A / t giảm xuống thì phải tăng thời gian t. Do đó, việc nâng vật chậm lại sẽ làm giảm công suất cần thiết tại mỗi thời điểm." 
+        },
+        { 
+            q: "1 mã lực (HP) xấp xỉ bằng bao nhiêu Watt?", 
+            a: "746 W.", 
+            o: ["746 W.", "100 W.", "1000 W.", "500 W."], 
+            e: "Theo quy ước quốc tế về đơn vị đo lường cũ vẫn thường dùng trong thực tế, 1 HP (mã lực Anh) xấp xỉ bằng 746 W." 
+        },
+        { 
+            q: "Trong các trường hợp sau, trường hợp nào có công cơ học?", 
+            a: "Con bò đang kéo xe đi trên đường.", 
+            o: ["Học sinh đang ngồi đọc sách.", "Người thợ dùng vai đẩy vào bức tường nhưng tường không đổ.", "Con bò đang kéo xe đi trên đường.", "Quả cân nằm yên trên mặt bàn."], 
+            e: "Công cơ học chỉ xuất hiện khi có lực tác dụng và vật dịch chuyển theo hướng của lực. Con bò kéo xe tạo ra lực làm xe dịch chuyển nên có công. Các trường hợp còn lại không có sự dịch chuyển (s = 0) nên công bằng 0." 
+        },
+        { 
+            q: "Một vận động viên cử tạ nâng quả tạ 1200 N lên cao 2 m. Công thực hiện là", 
+            a: "2400 J.", 
+            o: ["600 J.", "240 J.", "2400 J.", "1202 J."], 
+            e: "A = Fs = 1200 . 2 = 2400 J." 
+        },
+        { 
+            q: "Một bóng đèn điện tiêu thụ công suất 40 W. Công của dòng điện thực hiện trong 1 giờ là", 
+            a: "144000 J.", 
+            o: ["40 J.", "2400 J.", "144000 J.", "3600 J."], 
+            e: "Đổi t = 1 giờ = 3600 giây. A = P.t = 40 . 3600 = 144000 J." 
+        },
+        { 
+            q: "Hai người cùng kéo gạch lên cao. Người thứ nhất kéo được 10 viên gạch trong 20 giây. Người thứ hai kéo được 15 viên gạch trong 30 giây. So sánh công suất của hai người (biết mỗi viên gạch nặng như nhau).", 
+            a: "Công suất của hai người bằng nhau.", 
+            o: ["Công suất của hai người bằng nhau.", "Người thứ nhất có công suất lớn hơn.", "Người thứ hai có công suất lớn hơn.", "Không đủ dữ kiện để so sánh."], 
+            e: "Gọi trọng lượng mỗi viên là p. Công người 1: ; Công suất . Công người 2: ; Công suất . Vậy ." 
+        },
+        { 
+            q: "Một chiếc xe máy chuyển động đều với lực kéo của động cơ là 500 N và tốc độ là 10 m/s. Công suất của động cơ xe máy là", 
+            a: "5000 W.", 
+            o: ["50 W.", "510 W.", "5000 W.", "5000 J."], 
+            e: "Trong 1 giây xe đi được quãng đường s = 10 m. Công thực hiện trong 1 giây là A = Fs = 500 . 10 = 5000 J. Vậy công suất P = A / t = 5000 / 1 = 5000 W. (Công thức nhanh: $P = F.v$)." 
+        },
+        { 
+            q: "Đơn vị Watt (W) được đặt tên theo nhà bác học nào?", 
+            a: "James Watt.", 
+            o: ["Isaac Newton.", "James Watt.", "James Joule.", "Andre-Marie Ampere."], 
+            e: "Đơn vị công suất Watt được đặt theo tên của James Watt, người có đóng góp lớn trong việc cải tiến máy hơi nước." 
+        },
+        { 
+            q: "Để đưa một vật có trọng lượng 500 N lên cao bằng ròng rọc động, người ta phải kéo đầu dây đi một quãng đường 10 m. Tính công thực hiện (bỏ qua ma sát).", 
+            a: "2500 J.", 
+            o: ["50 J.", "2500 J.", "5000 J.", "250 J."], 
+            e: "Khi dùng ròng rọc động, ta được lợi 2 lần về lực nhưng thiệt 2 lần về đường đi. Tuy nhiên, công thực hiện là KHÔNG đổi (Định luật về công). ." 
+        },
+        { 
+            q: "Khi nói công suất của một chiếc quạt là 60 W, con số này có nghĩa là", 
+            a: "Quạt thực hiện được một công là 60 J trong mỗi giây.", 
+            o: ["Quạt thực hiện được một công là 60 J trong mỗi giờ.", "Quạt thực hiện được một công là 60 J trong mỗi giây.", "Lực đẩy của cánh quạt là 60 N.", "Quạt chỉ quay được 60 vòng trong một phút."], 
+            e: "Công suất P = 60 W = 60 J/s, nghĩa là trong 1 giây quạt tiêu thụ hoặc thực hiện một công năng lượng là 60 J." 
+        },
+        { 
+            q: "Một người có công suất trung bình là 150 W. Để thực hiện một công là 4500 J, người đó cần thời gian là", 
+            a: "30 giây.", 
+            o: ["675000 giây.", "3 giây.", "30 giây.", "0,03 giây."], 
+            e: "Từ P = A / t, suy ra t = A / P = 4500 / 150 = 30 giây." 
+        },
+        { 
+            q: "Trong thực tế, khi nâng một vật nặng lên cao, người ta thường dùng tấm ván làm mặt phẳng nghiêng. Mục đích chính của việc này là để", 
+            a: "giảm lực kéo cần thiết.", 
+            o: ["giảm lực kéo cần thiết.", "giảm công thực hiện.", "giảm thời gian thực hiện.", "tăng công suất của người kéo."], 
+            e: "Sử dụng mặt phẳng nghiêng giúp ta được lợi về lực (lực kéo nhỏ hơn trọng lượng vật) nhưng thiệt về đường đi. Công thực hiện không thay đổi (nếu bỏ qua ma sát)." 
+        },
+        { 
+            q: "Một máy bơm nước lên bồn cao 10 m. Trong mỗi phút máy bơm được 120 lít nước. Tính công suất máy bơm (biết 1 lít nước có khối lượng 1 kg).", 
+            a: "200 W.", 
+            o: ["1200 W.", "120 W.", "20 W.", "200 W."], 
+            e: "Khối lượng nước m = 120 kg => Trọng lượng P = 1200 N. Công thực hiện trong 1 phút (60 s): A = Fs = 1200 . 10 = 12000 J. Công suất: P = A / t = 12000 / 60 = 200 W. (Đáp án D đúng)." 
+        },
+        { 
+            q: "Đơn vị kJ (Kilojoule) bằng bao nhiêu Joule?", 
+            a: "1000 J.", 
+            o: ["10 J.", "100 J.", "1000 J.", "0,001 J."], 
+            e: "Tiền tố \"kilo\" tương ứng với $10^3 = 1000$. Vậy 1 kJ = 1000 J." 
+        },
+        { 
+            q: "Một quả dừa có trọng lượng 20 N rơi từ trên cây cao 5 m xuống đất. Công của trọng lực là", 
+            a: "100 J.", 
+            o: ["4 J.", "100 J.", "0,25 J.", "100 W."], 
+            e: "Công của trọng lực A = P.h = 20 . 5 = 100 J." 
+        }
+    ],
+    tf: [
+        { 
+            ctx: "Xét một người đang đẩy một hòm gỗ nặng trượt trên sàn nhà nằm ngang với lực đẩy F không đổi theo phương nằm ngang.", 
+            sts: [
+                { l: "a)", t: "Đơn vị của công có thể được tính là N.m (Newton nhân mét).", a: true },
+                { l: "b)", t: "Nếu người đó đẩy hòm gỗ đi được quãng đường càng lớn thì công thực hiện càng nhiều.", a: true },
+                { l: "c)", t: "Watt (W) là đơn vị dùng để đo công của lực đẩy trong trường hợp này.", a: false },
+                { l: "d)", t: "Công suất của người đẩy tỉ lệ nghịch với công mà người đó thực hiện.", a: false }
+            ], 
+            e: "a) Đúng. Vì A = F.s nên đơn vị J tương đương với N.m. b) Đúng. Công tỉ lệ thuận với quãng đường dịch chuyển. c) Sai. Watt là đơn vị của công suất, không phải của công (Joule). d) Sai. Công suất P = A / t, nếu thời gian không đổi thì P tỉ lệ thuận với A." 
+        },
+        { 
+            ctx: "Một máy kéo thực hiện một công là 150000 J trong thời gian 30 giây.", 
+            sts: [
+                { l: "a)", t: "Công suất của máy kéo là 500 W.", a: false },
+                { l: "b)", t: "Nếu máy kéo này hoạt động trong 1 phút thì công thực hiện được là 300000 J.", a: true },
+                { l: "c)", t: "Để thực hiện công 150000 J, nếu tăng công suất của máy lên gấp đôi thì thời gian thực hiện sẽ tăng lên gấp đôi.", a: false },
+                { l: "d)", t: "Đơn vị của công suất trong trường hợp này có thể viết là J/s.", a: true }
+            ], 
+            e: "a) Sai. Công suất P = 150000 / 30 = 5000 W. b) Đúng. Trong 1 phút (60 s), công A = P.t = 5000 . 60 = 300000 J. c) Sai. P = A / t nên t = A / P. Nếu P tăng gấp đôi thì t phải giảm đi một nửa. d) Đúng. 1 W = 1 J/s." 
+        },
+        { 
+            ctx: "Hai bạn An và Bình cùng thi nhau vác các bao cát giống nhau lên sân thượng tầng 3. An vác được 5 bao trong 10 phút, Bình vác được 5 bao trong 8 phút.", 
+            sts: [
+                { l: "a)", t: "Bạn An có công suất lớn hơn bạn Bình.", a: false },
+                { l: "b)", t: "Công thực hiện của hai bạn là bằng nhau.", a: true },
+                { l: "c)", t: "Bạn Bình thực hiện công nhanh hơn bạn An.", a: true },
+                { l: "d)", t: "Để giảm công suất khi làm việc, bạn Bình nên cố gắng vác nhanh hơn nữa.", a: false }
+            ], 
+            e: "a) Sai. Bình làm cùng lượng công trong thời gian ngắn hơn nên công suất của Bình lớn hơn. b) Đúng. Cùng vác 5 bao lên cùng một độ cao nên công A bằng nhau. c) Đúng. Công suất lớn hơn nghĩa là thực hiện công nhanh hơn. d) Sai. Muốn giảm công suất (đỡ tốn sức tức thời) thì phải làm chậm lại (tăng thời gian)." 
+        },
+        { 
+            ctx: "Một vận động viên leo núi có khối lượng 60 kg (tương ứng trọng lượng 600 N) leo lên một vách đá cao 20 m trong thời gian 5 phút.", 
+            sts: [
+                { l: "a)", t: "Công mà vận động viên thực hiện chống lại trọng lực là 12000 J.", a: true },
+                { l: "b)", t: "Công suất của vận động viên là 2400 W.", a: false },
+                { l: "c)", t: "Nếu vận động viên mang thêm một balo nặng 10 kg, công thực hiện sẽ KHÔNG đổi.", a: false },
+                { l: "d)", t: "Thời gian 5 phút tương ứng với 300 giây khi tính toán công suất.", a: true }
+            ], 
+            e: "a) Đúng. A = P.h = 600 . 20 = 12000 J. b) Sai. P = 12000 / 300 = 40 W. c) Sai. Thêm khối lượng tức là tăng lực nâng cần thiết, dẫn đến công tăng. d) Đúng. 5 . 60 = 300 s." 
+        },
+        { 
+            ctx: "Khi đưa một vật nặng lên thùng xe tải cao 1,2 m. Người thứ nhất nhấc trực tiếp vật lên, người thứ hai dùng tấm ván dài 3,6 m làm mặt phẳng nghiêng. Bỏ qua ma sát.", 
+            sts: [
+                { l: "a)", t: "Người thứ hai dùng lực kéo nhỏ hơn người thứ nhất 3 lần.", a: true },
+                { l: "b)", t: "Người thứ hai thực hiện công ít hơn người thứ nhất 3 lần.", a: false },
+                { l: "c)", t: "Quãng đường mà người thứ hai phải di chuyển vật dài hơn quãng đường của người thứ nhất.", a: true },
+                { l: "d)", t: "Nếu cả hai người hoàn thành công việc trong cùng một thời gian, người có lực kéo lớn hơn sẽ có công suất lớn hơn.", a: false }
+            ], 
+            e: "a) Đúng. Lợi về đường đi 3 lần (3,6 / 1,2) thì lợi về lực 3 lần. b) Sai. Định luật về công: Không máy đơn giản nào cho lợi về công. c) Đúng. 3,6 m > 1,2 m. d) Sai. Cả hai thực hiện công bằng nhau (A1 = A2) trong cùng thời gian t nên công suất P bằng nhau." 
+        },
+        { 
+            ctx: "Trên nhãn của một động cơ điện có ghi \"220 V - 1,5 kW\".", 
+            sts: [
+                { l: "a)", t: "1,5 kW là giá trị công mà động cơ thực hiện được trong mỗi giờ.", a: false },
+                { l: "b)", t: "Trong mỗi giây, động cơ này có khả năng thực hiện một công là 1500 J.", a: true },
+                { l: "c)", t: "Nếu động cơ hoạt động trong 10 giây thì công thực hiện được là 150 J.", a: false },
+                { l: "d)", t: "Kilowatt (kW) là đơn vị lớn hơn Watt (W) 1000 lần.", a: true }
+            ], 
+            e: "a) Sai. 1,5 kW là công suất (công trong 1 giây). b) Đúng. 1,5 kW = 1500 W = 1500 J/s. c) Sai. A = P.t = 1500 . 10 = 15000 J. d) Đúng. 1 kW = 1000 W." 
+        },
+        { 
+            ctx: "Hai máy xúc đào đất. Máy A thực hiện công 100 kJ trong 50 giây. Máy B thực hiện công 80 kJ trong 30 giây.", 
+            sts: [
+                { l: "a)", t: "Máy A thực hiện công nhiều hơn máy B nên máy A có công suất lớn hơn.", a: false },
+                { l: "b)", t: "Công suất của máy B lớn hơn công suất của máy A.", a: true },
+                { l: "c)", t: "Tốc độ đào đất của máy B nhanh hơn máy A.", a: true },
+                { l: "d)", t: "Đơn vị kJ trong bài toán tương đương với 1000 W.", a: false }
+            ], 
+            e: "a) Sai. Công suất phụ thuộc cả thời gian. b) Đúng. PA=2kW; PB=2.67kW. c) Đúng. Công suất đặc trưng cho tốc độ thực hiện công. d) Sai. kJ là đơn vị công, W là đơn vị công suất." 
+        },
+        { 
+            ctx: "Khi sử dụng ròng rọc cố định để kéo một vật 200 N lên cao 5 m.", 
+            sts: [
+                { l: "a)", t: "Lực kéo cần thiết tối thiểu là 200 N (bỏ qua ma sát).", a: true },
+                { l: "b)", t: "Ròng rọc cố định giúp ta được lợi 2 lần về công.", a: false },
+                { l: "c)", t: "Công thực hiện là 1000 J.", a: true },
+                { l: "d)", t: "Nếu kéo vật lên trong 10 giây, công suất thực hiện là 1000 W.", a: false }
+            ], 
+            e: "a) Đúng. Ròng rọc cố định chỉ đổi hướng của lực, không lợi về lực. b) Sai. Không máy đơn giản nào cho lợi về công. c) Đúng. A = Fs = 200 . 5 = 1000 J. d) Sai. P = 1000 / 10 = 100 W." 
+        }
+    ],
+    short: [
+        { 
+            q: "Một lực F = 50 N tác dụng vào một vật làm vật dịch chuyển một quãng đường 12 m theo hướng của lực. Công của lực đó thực hiện được là bao nhiêu Joule?", 
+            a: "600", 
+            e: "Áp dụng công thức A = Fs. Thay số: A = 50 . 12 = 600 J." 
+        },
+        { 
+            q: "Một động cơ điện thực hiện một công là 4500 J trong thời gian 15 giây. Công suất của động cơ đó là bao nhiêu Watt?", 
+            a: "300", 
+            e: "Áp dụng công thức P = A / t. Thay số: P = 4500 / 15 = 300 W." 
+        },
+        { 
+            q: "Để thực hiện một công là 2400 J bằng một lực tác dụng 80 N, quãng đường vật dịch chuyển theo hướng của lực là bao nhiêu mét?", 
+            a: "30", 
+            e: "Từ A = Fs, suy ra s = A / F. Thay số: s = 2400 / 80 = 30 m." 
+        },
+        { 
+            q: "Một máy công suất 2 kW thực hiện một công là 10000 J. Thời gian máy hoạt động là bao nhiêu giây?", 
+            a: "5", 
+            e: "Đổi P = 2 kW = 2000 W. Từ P = A / t, suy ra t = A / P. Thay số: t = 10000 / 2000 = 5 s." 
+        },
+        { 
+            q: "Một người có trọng lượng 500 N leo từ tầng 1 lên tầng 4 của một tòa nhà. Biết mỗi tầng cao 3,5 m. Công mà người đó thực hiện là bao nhiêu Joule? (Mặt đất là tầng 1).", 
+            a: "5250", 
+            e: "Từ tầng 1 lên tầng 4 là leo 3 tầng cao. Tổng độ cao h = 3 . 3,5 = 10,5 m. Công A = P.h = 500 . 10,5 = 5250 J." 
+        },
+        { 
+            q: "Một trái tim con người trung bình thực hiện một công 1,2 J trong mỗi nhịp đập. Nếu tim đập 75 nhịp trong một phút, công suất của tim là bao nhiêu Watt? (Làm tròn đến 2 chữ số thập phân).", 
+            a: "1.50", 
+            e: "Công thực hiện trong 1 phút (60 s): A = 1,2 . 75 = 90 J. Công suất P = A / t = 90 / 60 = 1,5 W." 
+        },
+        { 
+            q: "Cho các nhận định sau về công và công suất: 1. “Công cơ học tỉ lệ thuận với lực tác dụng và quãng đường dịch chuyển”. 2. “Công suất là đại lượng đo bằng tích của công và thời gian”. 3. “Vật có công suất càng lớn thì thực hiện công càng nhanh”. 4. “Đơn vị Joule (J) có thể viết dưới dạng N/m”. 5. “Khi lực tác dụng vuông góc với phương dịch chuyển thì công bằng không”. 6. “Người vác bao gạo đứng yên một chỗ KHÔNG thực hiện công cơ học”. 7. “Mã lực là đơn vị đo lực của các con ngựa”. 8. “Công suất định mức ghi trên thiết bị cho biết tốc độ thực hiện công tối đa của nó”. Chọn các nhận định ĐÚNG rồi ghi đáp án bằng một dãy số tăng dần từ nhỏ đến lớn.", 
+            a: "1356", 
+            e: "Nhận định 1, 3, 5, 6 là các kiến thức chuẩn xác. Nhận định 2 sai (phải là thương số); 4 sai (phải là N.m); 7 sai (đơn vị công suất); 8 sai (định mức là hoạt động bình thường)." 
+        },
+        { 
+            q: "Một nhóm học sinh bàn về cách đưa vật nặng lên cao sao cho hiệu quả: 1. “Dùng ròng rọc cố định giúp ta được lợi 2 lần về lực”. 2. “Dùng mặt phẳng nghiêng càng dài thì lực kéo càng nhỏ”. 3. “Dùng ròng rọc động giúp ta được lợi 2 lần về đường đi”. 4. “Để tăng công suất, ta cần thực hiện cùng một lượng công trong thời gian ngắn hơn”. 5. “Nếu muốn đỡ tốn công nhất, nên sử dụng đòn bẩy dài”. 6. “Sử dụng máy móc chỉ giúp ta lợi về lực hoặc đường đi, KHÔNG lợi về công”. 7. “Khi nâng vật theo phương thẳng đứng, lực kéo tối thiểu bằng trọng lượng vật”. 8. “Công thực hiện khi dùng máy cơ đơn giản luôn nhỏ hơn công khi nhấc trực tiếp”. Chọn các nhận định ĐÚNG rồi ghi đáp án bằng một dãy số tăng dần từ nhỏ đến lớn.", 
+            a: "2467", 
+            e: "Các ý 2, 4, 6, 7 là đúng theo nguyên lí máy cơ đơn giản và định luật về công. Các ý còn lại sai (1 sai: không lợi về lực; 3 sai: thiệt về đường đi; 5 và 8 sai: không lợi về công)." 
+        }
+    ]
+};
+
+let fireRequest;
+function startFire() {
+    const canvas = document.getElementById('fire-canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+    let flames = [];
+    class Flame {
+        constructor() {
+            this.x = Math.random() * canvas.width; this.y = canvas.height + 100; this.size = Math.random() * 100 + 60;
+            this.vx = Math.random() * 2 - 1; this.vy = Math.random() * -4 - 3; this.life = 1.0; this.decay = Math.random() * 0.01 + 0.006;
+        }
+        update() { this.x += this.vx + Math.sin(this.life * 10) * 1.5; this.y += this.vy; this.life -= this.decay; this.size *= 0.992; }
+        draw() {
+            if (this.life <= 0) return;
+            ctx.save(); ctx.translate(this.x, this.y); ctx.beginPath(); ctx.moveTo(0, 0);
+            ctx.bezierCurveTo(-this.size/2.5, -this.size/2, -this.size/3, -this.size*0.8, 0, -this.size * 1.3);
+            ctx.bezierCurveTo(this.size/3, -this.size*0.8, this.size/2.5, -this.size/2, 0, 0);
+            let color = this.life > 0.8 ? `rgba(255, 255, 255, ${this.life})` : (this.life > 0.5 ? `rgba(255, 220, 0, ${this.life})` : (this.life > 0.2 ? `rgba(255, 80, 0, ${this.life})` : `rgba(200, 0, 0, ${this.life})`));
+            ctx.fillStyle = color; ctx.shadowBlur = this.size / 3; ctx.shadowColor = "#ff4e00"; ctx.fill(); ctx.restore();
+        }
+    }
+    function animate() {
+        if (document.getElementById('wish-overlay').style.display === 'none') return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (flames.length < 55) flames.push(new Flame());
+        for (let i = 0; i < flames.length; i++) { flames[i].update(); flames[i].draw(); if (flames[i].life <= 0) { flames.splice(i, 1); i--; } }
+        fireRequest = requestAnimationFrame(animate);
+    }
+    animate();
+}
+
+function showCustomAlert() {
+    const alertBox = document.getElementById('custom-alert');
+    alertBox.style.display = 'block';
+    setTimeout(() => { alertBox.style.display = 'none'; }, 3000);
+}
+
+function isCurrentQuestionComplete() {
+    const q = currentExam[currentIdx];
+    if (q.type === 'mcq') return !!userAnswers[q.id];
+    if (q.type === 'tf') {
+        const answers = userAnswers[q.id] || {};
+        return (answers[0] !== undefined && answers[1] !== undefined && answers[2] !== undefined && answers[3] !== undefined);
+    }
+    if (q.type === 'short') {
+        const val = userAnswers[q.id] || "";
+        return val.trim().length > 0;
+    }
+    return false;
+}
+
+async function loadTimeConfig() {
+    try {
+        const configDoc = await getDoc(doc(db, 'artifacts', appId_fixed, 'public', 'data', 'config', 'timer_settings'));
+        if(configDoc.exists()) {
+            const data = configDoc.data();
+            practiceTimeLimit = (data.practice || 45) * 60;
+            testTimeLimit = (data.test || 45) * 60;
+            document.getElementById('cfg-time-practice').value = data.practice || 45;
+            document.getElementById('cfg-time-test').value = data.test || 45;
+        }
+    } catch(e) { console.error("Error loading config:", e); }
+}
+
+const initGame = (m) => {
+    const getVal = (id) => {
+        const el = document.getElementById(id);
+        return (el && el.value.trim()) ? el.value.trim() : "input";
+    };
+
+    const name = getVal('username');
+    const sch = getVal('user_school');
+    const cls = getVal('user_class');
+    const sbd = getVal('user_sbd');
+    
+    document.getElementById('start-error').style.display = 'none';
+    window.finalUserData = { name, sch, cls, sbd };
+// Cập nhật thông tin lên Header (Ngang hàng)
+const userInfoEl = document.getElementById('header-user-info');
+if (userInfoEl) {
+    // Rút gọn chữ để đảm bảo hiển thị trên một dòng
+    userInfoEl.innerHTML = `<b>${name}</b> | SBD: <b>${sbd}</b> | Lớp: <b>${cls}</b>`;
+}
+    mode = m;
+    isQuizRunning = true; 
+    canCheckCheat = false; // Luôn tắt kiểm tra gian lận khi mới bắt đầu cấu hình
+    isProcessingCheat = false;
+
+    currentExam = [
+        ...shuffle([...QUESTION_BANK.mcq]).slice(0, 12).map((q, i) => ({...q, id: `p1_${i}`, type: 'mcq', section: 'Phần I. Trắc nghiệm khách quan dạng Đa lựa chọn (12 câu)', displayNum: i+1})),
+        ...shuffle([...QUESTION_BANK.tf]).slice(0, 4).map((q, i) => ({...q, id: `p2_${i}`, type: 'tf', section: 'Phần II. Trắc nghiệm khách quan dạng Đúng/Sai (4 câu)', displayNum: i+1})),
+        ...shuffle([...QUESTION_BANK.short]).slice(0, 4).map((q, i) => ({...q, id: `p3_${i}`, type: 'short', section: 'Phần III. Trắc nghiệm khách quan dạng Trả lời ngắn (4 câu)', displayNum: i+1}))
+    ];
+    userAnswers = {}; currentIdx = 0; 
+    timeLeft = (mode === 'test') ? testTimeLimit : practiceTimeLimit;
+    quizStartTime = Date.now();
+    
+    document.getElementById('wish-overlay').style.display = 'flex';
+    document.getElementById('wish-cheat-info').style.display = (mode === 'test') ? 'block' : 'none';
+    startFire();
+
+    if(mode === 'test') {
+        document.documentElement.requestFullscreen().then(() => {
+            canCheckCheat = true;
+        }).catch(e => {
+            alert("Lỗi: Bạn cần đồng ý Toàn màn hình để thực hiện bài thi này.");
+            location.reload();
+        });
+    }
+
+    wishTimeoutId = setTimeout(() => {
+        if(!isQuizRunning) return; 
+        document.getElementById('wish-overlay').style.display = 'none';
+        cancelAnimationFrame(fireRequest);
+        
+        document.getElementById('main-header').style.display = 'flex';
+        showScreen('screen-quiz'); 
+        renderQuestion(); 
+        startTimer();
+
+        if(mode === 'practice') canCheckCheat = true;
+    }, 5000);
+};
+
+function renderQuestion() {
+    const q = currentExam[currentIdx];
+    const container = document.getElementById('quiz-content');
+    const labels = ['A', 'B', 'C', 'D'];
+    let html = `<div class="section-title">${q.section}</div><div class="card">`;
+    if(mode === 'practice') html += `<button class="btn-hint" id="hint-trigger">XEM GỢI Ý 💡</button><div id="hint-box" class="hint-box" style="display: none;"><b>Hướng dẫn giải:</b> ${q.e}</div>`;
+    
+    if(q.type === 'mcq') {
+        html += `<h3>Câu ${q.displayNum}. ${q.q}</h3>`;
+        if(q.img) html += `<img src="${q.img}" class="q-img" alt="Ảnh minh họa" onerror="this.style.display='none'">`;
+        if(!q.shuffledOptions) q.shuffledOptions = shuffle([...q.o]);
+        q.shuffledOptions.forEach((o, idx) => {
+            const isSelected = userAnswers[q.id] === o;
+            html += `<div class="option ${isSelected?'selected':''}" data-ans="${o.replace(/"/g, '&quot;')}"><b>${labels[idx]}.</b> ${o}</div>`;
+        });
+    } else if(q.type === 'tf') {
+        html += `<h3>Câu ${q.displayNum}</h3><div style="background:#f1f5f9; padding:15px; border-radius:12px; margin-bottom:15px; font-style:italic;">${q.ctx}</div>`;
+        if(q.img) html += `<img src="${q.img}" class="q-img" alt="Ảnh minh họa" onerror="this.style.display='none'">`;
+        q.sts.forEach((st, si) => {
+            let val = (userAnswers[q.id]||{})[si];
+            html += `<div class="tf-row"><span style="flex:1"><b>${st.l}</b> ${st.t}</span><div style="display:flex; gap:10px;"><button class="tf-btn ${val===true?'active-t':''}" data-si="${si}" data-val="true">Đúng</button><button class="tf-btn ${val===false?'active-f':''}" data-si="${si}" data-val="false">Sai</button></div></div>`;
+        });
+    } else {
+        html += `<h3>Câu ${q.displayNum}. ${q.q}</h3>`;
+        if(q.img) html += `<img src="${q.img}" class="q-img" alt="Ảnh minh họa" onerror="this.style.display='none'">`;
+        const currentVal = (userAnswers[q.id] || "").padEnd(4, " ");
+        html += `<div class="short-answer-wrapper">
+                    <input type="text" class="char-slot" maxlength="1" value="${currentVal[0] !== ' ' ? currentVal[0] : ''}" data-idx="0">
+                    <input type="text" class="char-slot" maxlength="1" value="${currentVal[1] !== ' ' ? currentVal[1] : ''}" data-idx="1">
+                    <input type="text" class="char-slot" maxlength="1" value="${currentVal[2] !== ' ' ? currentVal[2] : ''}" data-idx="2">
+                    <input type="text" class="char-slot" maxlength="1" value="${currentVal[3] !== ' ' ? currentVal[3] : ''}" data-idx="3">
+                 </div>
+                 <p style="color:var(--danger); font-size:0.75rem; font-weight:bold; text-align:center;">Lưu ý: Nhập mỗi kí tự vào một ô (kể cả dấu "," hoặc dấu âm "-")</p>`;
+    }
+    container.innerHTML = html + `</div>`;
+    
+    if(q.type === 'mcq') {
+        container.querySelectorAll('.option').forEach(el => el.onclick = () => { userAnswers[q.id] = el.getAttribute('data-ans'); audioPing.play().catch(()=>{}); renderQuestion(); });
+    } else if(q.type === 'tf') {
+        container.querySelectorAll('.tf-btn').forEach(el => el.onclick = () => {
+            const si = el.getAttribute('data-si'), val = el.getAttribute('data-val') === 'true';
+            if(!userAnswers[q.id]) userAnswers[q.id] = {}; userAnswers[q.id][si] = val; audioPing.play().catch(()=>{}); renderQuestion();
+        });
+    } else {
+        const slots = container.querySelectorAll('.char-slot');
+        slots.forEach((slot, idx) => {
+            slot.oninput = (e) => {
+                const val = e.target.value;
+                if (val && idx < 3) slots[idx + 1].focus();
+                let combined = ""; slots.forEach(s => combined += (s.value || " "));
+                userAnswers[q.id] = combined.trim();
+            };
+            slot.onkeydown = (e) => { if (e.key === 'Backspace' && !e.target.value && idx > 0) slots[idx - 1].focus(); };
+        });
+    }
+    const hb = document.getElementById('hint-trigger');
+    if(hb) hb.onclick = async () => { const b = document.getElementById('hint-box'); const isH = b.style.display === 'none'; b.style.display = isH ? 'block' : 'none'; if(isH && window.MathJax) await MathJax.typesetPromise([b]); };
+    document.getElementById('btn-prev').style.visibility = currentIdx === 0 ? 'hidden' : 'visible';
+    document.getElementById('btn-next').style.display = currentIdx === currentExam.length - 1 ? 'none' : 'block';
+    document.getElementById('btn-finish').style.display = currentIdx === currentExam.length - 1 ? 'block' : 'none';
+    if(window.MathJax) MathJax.typesetPromise();
+}
+
+async function calculateResult() {
+    if(!isQuizRunning && !isProcessingCheat) return;
+    
+    if(wishTimeoutId) clearTimeout(wishTimeoutId);
+    isQuizRunning = false; 
+    canCheckCheat = false; 
+    clearInterval(timerInt); 
+    audioFinish.play().catch(()=>{});
+
+    const dur = Math.floor((Date.now() - quizStartTime) / 1000);
+    let score = 0;
+    const tfMap = {0:0, 1:0.05, 2:0.125, 3:0.25, 4:0.5};
+    currentExam.forEach(q => {
+        const norm = (s) => (s || "").toString().trim().replace(',','.');
+        if(q.type === 'mcq' && norm(userAnswers[q.id]||'') === norm(q.a)) score += 0.25;
+        else if(q.type === 'tf') {
+            let cp = 0, u = userAnswers[q.id] || {};
+            q.sts.forEach((st, si) => { if(u[si] === st.a) cp++; }); score += tfMap[cp] || 0;
+        } else if(q.type === 'short' && norm(userAnswers[q.id]||'') === norm(q.a)) score += 0.5;
+    });
+    const fs = parseFloat(Math.min(7, score).toFixed(1));
+    
+    document.getElementById('wish-overlay').style.display = 'none';
+    cancelAnimationFrame(fireRequest);
+
+    showScreen('screen-result'); document.getElementById('main-header').style.display = 'none';
+    document.getElementById('final-score').innerText = fs.toFixed(1);
+    const u = window.finalUserData;
+    document.getElementById('res-name').innerText = (u.name || "input").toUpperCase();
+    document.getElementById('res-meta').innerText = `${u.sch || "input"} | Lớp ${u.cls || "input"} | SBD ${u.sbd || "input"}`;
+    
+    let rb = document.getElementById('rank-badge'), txt = 'CHƯA ĐẠT', col = '#64748b';
+    if(fs >= 6.3) { txt='XUẤT SẮC'; col='#f59e0b'; } else if(fs >= 5.6) { txt='GIỎI'; col='#10b981'; } else if(fs >= 4.5) { txt='KHÁ'; col='#3b82f6'; } else if(fs >= 3.5) { txt='ĐẠT'; col='#8b5cf6'; }
+    rb.innerText = txt; rb.style.background = col;
+    if(fs >= 3.5) confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+
+    if(currentUser) {
+        try { 
+            await addDoc(collection(db, 'artifacts', appId_fixed, 'public', 'data', collectionName), { 
+                name: u.name, school: u.sch, sbd: u.sbd, class: u.cls, score: fs, duration: dur, mode: mode, timestamp: new Date().toISOString() 
+            }); 
+        } catch(e) { console.error(e); }
+    }
+    fetchRankAndLeaderboard(fs);
+    if (document.fullscreenElement) { document.exitFullscreen().catch(()=>{}); }
+}
+
+async function fetchRankAndLeaderboard(myScore) {
+    try {
+        const snap = await getDocs(collection(db, 'artifacts', appId_fixed, 'public', 'data', collectionName));
+        let list = []; snap.forEach(d => list.push(d.data()));
+        list = list.filter(r => (r.mode === 'test' || !r.mode));
+        list.sort((a,b) => b.score - a.score || a.duration - b.duration);
+        const myRank = list.findIndex(r => r.name === window.finalUserData.name && r.score === myScore) + 1;
+        if(myRank > 0) document.getElementById('my-rank-text').innerText = `HẠNG ${myRank} / ${list.length}`;
+        else document.getElementById('my-rank-text').innerText = `KẾT QUẢ LUYỆN TẬP`;
+    } catch (e) {}
+}
+
+async function renderAdmin() {
+    const listBody = document.getElementById('admin-list-body'), statsBox = document.getElementById('admin-stats');
+    listBody.innerHTML = "<tr><td colspan='10'>Đang tải dữ liệu...</td></tr>";
+    try {
+        const snap = await getDocs(collection(db, 'artifacts', appId_fixed, 'public', 'data', collectionName));
+        let rawData = []; snap.forEach(d => rawData.push({id: d.id, ...d.data()}));
+        const classes = [...new Set(rawData.map(i => i.class))].sort();
+        const schools = [...new Set(rawData.map(i => i.school))].filter(s => s).sort();
+        const fClass = document.getElementById('admin-filter-class'); const oldC = fClass.value;
+        fClass.innerHTML = '<option value="all">Tất cả lớp</option>' + classes.map(c => `<option value="${c}" ${c===oldC?'selected':''}>Lớp ${c}</option>`).join('');
+        const fSchool = document.getElementById('admin-filter-school'); const oldS = fSchool.value;
+        fSchool.innerHTML = '<option value="all">Tất cả trường</option>' + schools.map(s => `<option value="${s}" ${s===oldS?'selected':''}>${s}</option>`).join('');
+        const mFilter = document.getElementById('admin-filter-mode').value;
+        const sVal = document.getElementById('admin-sort').value;
+        let data = rawData.filter(i => {
+            const matchMode = (mFilter === 'all') || (i.mode === mFilter) || (mFilter === 'test' && !i.mode);
+            const matchClass = (fClass.value === 'all') || (i.class === fClass.value);
+            const matchSchool = (fSchool.value === 'all') || (i.school === fSchool.value);
+            return matchMode && matchClass && matchSchool;
+        });
+        data.sort((a,b) => {
+            if(sVal === 'score_desc') return b.score - a.score || a.duration - b.duration;
+            if(sVal === 'date_new') return new Date(b.timestamp) - new Date(a.timestamp);
+            if(sVal === 'duration_fast') return a.duration - b.duration || b.score - a.score;
+            return 0;
+        });
+        let s = { xs: 0, g: 0, k: 0, d: 0, cd: 0 };
+        data.forEach(i => { if(i.score >= 6.3) s.xs++; else if(i.score >= 5.6) s.g++; else if(i.score >= 4.5) s.k++; else if(i.score >= 3.5) s.d++; else s.cd++; });
+        statsBox.innerHTML = `<div class="stat-box"><b>${s.xs}</b><br><small>X.Sắc</small></div><div class="stat-box"><b>${s.g}</b><br><small>Giỏi</small></div><div class="stat-box"><b>${s.k}</b><br><small>Khá</small></div><div class="stat-box"><b>${s.d}</b><br><small>Đạt</small></div><div class="stat-box" style="border-color:red"><b>${s.cd}</b><br><small>C.Đạt</small></div>`;
+        listBody.innerHTML = data.map((i, idx) => `<tr><td>${idx+1}</td><td>${i.sbd}</td><td>${i.name}</td><td>${i.class}</td><td>${i.school||'-'}</td><td><span class="badge-mode ${i.mode === 'practice' ? 'badge-practice' : 'badge-test'}">${i.mode === 'practice' ? 'Luyện tập' : 'Kiểm tra'}</span></td><td><b>${(i.score||0).toFixed(1)}</b></td><td>${i.duration}s</td><td>${new Date(i.timestamp).toLocaleDateString()}</td><td><button style="background:red; color:white; border:none; padding:3px 8px; border-radius:4px; cursor:pointer" class="btn-del" data-id="${i.id}">X</button></td></tr>`).join('');
+        listBody.querySelectorAll('.btn-del').forEach(b => b.onclick = () => deleteEntry(b.dataset.id));
+        window.currentFilteredData = data; 
+    } catch(e) { listBody.innerHTML = "<tr><td colspan='10'>Lỗi kết nối Firebase.</td></tr>"; }
+}
+
+let pendingAuthAction = null; 
+let currentDeleteId = null;
+
+function deleteEntry(id) { 
+    pendingAuthAction = 'delete';
+    currentDeleteId = id; 
+    document.getElementById('auth-action-title').innerText = "Xác nhận Xoá";
+    document.getElementById('delete-pw').value = ''; 
+    document.getElementById('delete-auth-modal').style.display = 'flex'; 
+}
+
+document.getElementById('btn-save-config').onclick = () => {
+    pendingAuthAction = 'config';
+    document.getElementById('auth-action-title').innerText = "Đổi Thời gian";
+    document.getElementById('delete-pw').value = ''; 
+    document.getElementById('delete-auth-modal').style.display = 'flex'; 
+};
+
+document.getElementById('btn-delete-cancel').onclick = () => { 
+    document.getElementById('delete-auth-modal').style.display = 'none'; 
+    currentDeleteId = null; 
+    pendingAuthAction = null;
+};
+
+document.getElementById('btn-delete-confirm').onclick = async () => { 
+    const pw = document.getElementById('delete-pw').value;
+    if (pw === "XOA123") { // <-- THẦY CÓ THỂ THAY ĐỔI MẬT KHẨU TẠI ĐÂY
+        document.getElementById('delete-auth-modal').style.display = 'none'; 
+        
+        if (pendingAuthAction === 'delete' && currentDeleteId) {
+            await deleteDoc(doc(db, 'artifacts', appId_fixed, 'public', 'data', collectionName, currentDeleteId)); 
+            renderAdmin(); 
+            currentDeleteId = null;
+        } else if (pendingAuthAction === 'config') {
+            const pTime = parseInt(document.getElementById('cfg-time-practice').value);
+            const tTime = parseInt(document.getElementById('cfg-time-test').value);
+            if(isNaN(pTime) || isNaN(tTime) || pTime <= 0 || tTime <= 0) { alert("Vui lòng nhập số phút hợp lệ!"); return; }
+            try { 
+                await setDoc(doc(db, 'artifacts', appId_fixed, 'public', 'data', 'config', 'timer_settings'), { practice: pTime, test: tTime, lastUpdated: new Date().toISOString() }); 
+                practiceTimeLimit = pTime * 60; 
+                testTimeLimit = tTime * 60; 
+                alert("Đã cập nhật thời gian làm bài thành công!"); 
+            } catch(e) { alert("Lỗi khi lưu cấu hình!"); }
+        }
+        pendingAuthAction = null;
+    } else {
+        const alertBox = document.getElementById('custom-alert');
+        const oldText = alertBox.innerHTML;
+        alertBox.innerHTML = "⚠️ SAI MẬT KHẨU!";
+        alertBox.style.display = 'block';
+        setTimeout(() => { alertBox.style.display = 'none'; alertBox.innerHTML = oldText; }, 3000);
+    }
+};
+
+document.getElementById('btn-admin-open').onclick = () => document.getElementById('admin-auth-modal').style.display = 'flex';
+document.getElementById('btn-auth-cancel').onclick = () => document.getElementById('admin-auth-modal').style.display = 'none';
+document.getElementById('btn-auth-confirm').onclick = () => { if(document.getElementById('admin-pw').value === "112233@@") { document.getElementById('admin-auth-modal').style.display='none'; showScreen('screen-admin'); renderAdmin(); } else alert("Sai mật khẩu!"); };
+
+document.getElementById('btn-init-practice').onclick = () => initGame('practice');
+document.getElementById('btn-init-test').onclick = () => initGame('test');
+document.getElementById('btn-prev').onclick = () => { if(currentIdx > 0) { currentIdx--; renderQuestion(); window.scrollTo(0,0); } };
+document.getElementById('btn-next').onclick = () => { if(!isCurrentQuestionComplete()) { showCustomAlert(); return; } if(currentIdx < currentExam.length - 1) { currentIdx++; renderQuestion(); window.scrollTo(0,0); } };
+document.getElementById('btn-finish').onclick = () => { if(!isCurrentQuestionComplete()) { showCustomAlert(); return; } document.getElementById('confirm-finish-modal').style.display = 'flex'; };
+document.getElementById('btn-modal-cancel').onclick = () => document.getElementById('confirm-finish-modal').style.display = 'none';
+document.getElementById('btn-modal-confirm').onclick = () => { document.getElementById('confirm-finish-modal').style.display = 'none'; calculateResult(); };
+document.getElementById('btn-admin-close').onclick = () => { document.getElementById('main-header').style.display = 'none'; showScreen('screen-start'); };
+document.getElementById('btn-admin-refresh').onclick = () => renderAdmin();
+document.getElementById('admin-sort').onchange = () => renderAdmin();
+document.getElementById('admin-filter-mode').onchange = () => renderAdmin();
+document.getElementById('admin-filter-class').onchange = () => renderAdmin();
+document.getElementById('admin-filter-school').onchange = () => renderAdmin();
+document.getElementById('btn-cheat-submit').onclick = () => { document.getElementById('cheat-modal').style.display = 'none'; calculateResult(); };
+
+document.getElementById('btn-view-review').onclick = () => {
+    const area = document.getElementById('review-area'), content = document.getElementById('review-content'), labels = ['A', 'B', 'C', 'D'];
+    area.style.display = 'block'; let h = '';
+    const norm = (s) => (s || "").toString().trim().replace(',','.');
+    const tfMapReview = {0:0, 1:0.05, 2:0.125, 3:0.25, 4:0.5};
+    currentExam.forEach(q => {
+        let qText = q.type === 'tf' ? `Câu ${q.displayNum} (Đúng/Sai)` : `Câu ${q.displayNum}. ${q.q}`;
+        let itemScore = 0, scoreHTML = '';
+        if(q.type === 'mcq') {
+            itemScore = norm(userAnswers[q.id]||'') === norm(q.a) ? 0.25 : 0;
+            scoreHTML = `<span class="score-badge ${itemScore > 0 ? 'score-plus' : 'score-zero'}">${itemScore > 0 ? '+'+itemScore : '0'}đ</span>`;
+        } else if(q.type === 'short') {
+            itemScore = norm(userAnswers[q.id]||'') === norm(q.a) ? 0.5 : 0;
+            scoreHTML = `<span class="score-badge ${itemScore > 0 ? 'score-plus' : 'score-zero'}">${itemScore > 0 ? '+'+itemScore : '0'}đ</span>`;
+        } else if(q.type === 'tf') {
+            let cp = 0, u = userAnswers[q.id] || {};
+            q.sts.forEach((st, si) => { if(u[si] === st.a) cp++; });
+            itemScore = tfMapReview[cp] || 0;
+            scoreHTML = `<span class="score-badge ${itemScore > 0 ? 'score-plus' : 'score-zero'}">Đúng ${cp}/4 ý (${itemScore > 0 ? '+'+itemScore : '0'}đ)</span>`;
+        }
+        h += `<div class="card" style="border-left: 8px solid var(--primary)"><h3>${qText} ${scoreHTML}</h3>`;
+        if(q.img) h += `<img src="${q.img}" class="q-img" alt="Ảnh minh họa">`; 
+        if(q.type === 'mcq') {
+            (q.shuffledOptions || q.o).forEach((o, idx) => {
+                const isC = norm(o) === norm(q.a), isU = userAnswers[q.id] === o;
+                h += `<div class="option ${isC?'correct':(isU?'wrong':'')}"><b>${labels[idx]}.</b> ${o} ${isC?'✓':(isU?'✗':'')}</div>`;
+            });
+            if(norm(userAnswers[q.id]||'') !== norm(q.a)) h += `<div class="review-choice-box review-wrong" style="padding:10px; border-radius:8px; margin-top:10px; background:#fee2e2; border:1px solid #ef4444;">Bạn chọn: <b>${userAnswers[q.id]||'Chưa chọn'}</b>. Đáp án: <b style="color:#10b981">${q.a}</b></div>`;
+        } else if(q.type === 'tf') {
+            h += `<div style="background:#f1f5f9; padding:15px; border-radius:12px; margin-bottom:15px; font-style:italic;">${q.ctx}</div>`;
+            q.sts.forEach((st, si) => {
+                let uV = (userAnswers[q.id]||{})[si], isC = (uV === st.a);
+                h += `<div class="tf-row" style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid #f1f5f9;"><span>${st.l} ${st.t}</span><div style="font-size:0.8rem; text-align:right;"><span style="color:${isC?'#10b981':'#ef4444'}">Bạn: <b>${uV===true?'Đúng':(uV===false?'Sai':'?')}</b></span><br><span>Đáp án: <b>${st.a?'Đúng':'Sai'}</b> ${isC?'✓':'✗'}</span></div></div>`;
+            });
+        } else {
+            const isC = norm(userAnswers[q.id]||'') === norm(q.a);
+            h += `<p>Bạn nhập: <b style="color:${isC?'#10b981':'#ef4444'}">${userAnswers[q.id]||'Trống'}</b></p><p>Đáp án đúng: <b style="color:#10b981">${q.a}</b> ${isC?'✓':'✗'}</p>`;
+        }
+        h += `<div class="explanation"><b>Giải thích:</b> ${q.e}</div></div>`;
+    });
+    content.innerHTML = h; 
+    const target = document.getElementById('review-heading');
+    if (target) { setTimeout(async () => { const y = target.getBoundingClientRect().top + window.pageYOffset - 20; window.scrollTo({ top: y, behavior: 'smooth' }); if(window.MathJax) await MathJax.typesetPromise([content]); }, 150); }
+};
+
+document.getElementById('btn-export-excel').onclick = () => {
+    const dataToExport = window.currentFilteredData || [];
+    if (dataToExport.length === 0) { showCustomAlert("Không có dữ liệu để xuất!"); return; }
+
+    const excelRows = dataToExport.map((item, index) => ({
+        "STT": index + 1,
+        "Họ và Tên": item.name || "input",
+        "Số báo danh": item.sbd || "input",
+        "Lớp": item.class || "input",
+        "Trường": item.school || "input",
+        "Chế độ làm": item.mode === 'practice' ? "Luyện tập" : "Kiểm tra",
+        "Điểm số": parseFloat(item.score || 0).toFixed(1),
+        "Thời gian làm (giây)": item.duration || 0,
+        "Ngày nộp bài": new Date(item.timestamp).toLocaleString('vi-VN')
+    }));
+
+    const ws = XLSX.utils.json_to_sheet(excelRows);
+    const wscols = [{wch: 5}, {wch: 25}, {wch: 12}, {wch: 10}, {wch: 25}, {wch: 15}, {wch: 10}, {wch: 18}, {wch: 25}];
+    ws['!cols'] = wscols;
+
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Báo cáo học tập");
+    XLSX.writeFile(wb, `KetQua_Vly9_${new Date().getTime()}.xlsx`);
+};
+
+function showScreen(id) { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); document.getElementById(id).classList.add('active'); }
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function startTimer() { clearInterval(timerInt); timerInt = setInterval(() => { timeLeft--; const m = Math.floor(timeLeft/60), s = timeLeft%60, el = document.getElementById('timer'); if(el) el.innerText = `${m}:${s.toString().padStart(2,'0')}`; if(timeLeft <= 0) calculateResult(); }, 1000); }
+
+// --- CHỐNG GIAN LẬN ---
+const triggerCheat = () => { 
+    if (canCheckCheat && isQuizRunning && mode === 'test' && !isProcessingCheat) { 
+        isProcessingCheat = true;
+        isQuizRunning = false; 
+        calculateResult(); 
+        document.getElementById('cheat-modal').style.display = 'flex'; 
+    } 
+};
+
+document.addEventListener('fullscreenchange', () => { 
+    if (canCheckCheat && isQuizRunning && mode === 'test' && !document.fullscreenElement) {
+        triggerCheat(); 
+    }
+});
+
+document.addEventListener('visibilitychange', () => { 
+    if(canCheckCheat && isQuizRunning && mode === 'test' && document.visibilityState === 'hidden') {
+        triggerCheat(); 
+    }
+});
+
+window.addEventListener('blur', () => {
+    setTimeout(() => {
+        if (canCheckCheat && isQuizRunning && mode === 'test' && !document.hasFocus()) {
+            triggerCheat();
+        }
+    }, 500);
+});
+
+window.onload = () => { 
+    document.getElementById('main-header').style.display = 'none'; 
+    if(localStorage.getItem('vly9_u')) document.getElementById('username').value = localStorage.getItem('vly9_u');
+    if(localStorage.getItem('vly9_s')) document.getElementById('user_school').value = localStorage.getItem('vly9_s');
+    if(localStorage.getItem('vly9_c')) document.getElementById('user_class').value = localStorage.getItem('vly9_c');
+};
+
+document.getElementById('username').oninput = (e) => localStorage.setItem('vly9_u', e.target.value);
+document.getElementById('user_school').oninput = (e) => localStorage.setItem('vly9_s', e.target.value);
+document.getElementById('user_class').oninput = (e) => localStorage.setItem('vly9_c', e.target.value);
+</script>
+</body>
+</html>
+<!-- MÃ NGUỒN ỔN ĐỊNH NHẤT - FULL 100% -->
